@@ -1,14 +1,42 @@
-# 📸 Lumina
+# Lumina
 
-> Galeri fotografi publik yang menghubungkan Google Drive dengan feed foto publik via Cloud Integration Gateway.
+Public photography gallery connecting Google Drive with a public photo feed through a Cloud Integration Gateway.
 
 ## Tech Stack
+
 - **Backend**: Python FastAPI + async SQLAlchemy + Alembic
 - **Database**: PostgreSQL (Neon/Supabase)
 - **Auth**: Google OAuth 2.0 + JWT
 - **Cloud**: Google Drive API v3
-- **Frontend**: Next.js + Tailwind CSS *(Minggu 3)*
-- **Deploy**: Google Cloud Run + Vercel
+- **Frontend**: Next.js, TypeScript, Tailwind CSS, Framer Motion, Lenis, Three.js
+- **Deploy**: Docker Compose, Google Cloud Run + Vercel
+
+## Quick Start (Full Stack)
+
+Using the helper scripts:
+
+```bash
+./start.sh
+```
+
+Stop running services with:
+
+```bash
+./stop.sh
+```
+
+Or run with Docker Compose:
+
+```bash
+docker compose up --build
+```
+
+Local URLs:
+
+- Frontend: `http://localhost:3000`
+- Backend: `http://localhost:8000`
+- Swagger UI: `http://localhost:8000/docs`
+- Health Check: `http://localhost:8000/api/v1/health`
 
 ## Quick Start (Backend)
 
@@ -17,24 +45,40 @@ cd backend
 python -m venv venv && source venv/bin/activate
 pip install -r requirements.txt
 
-# Buat .env dari template
+# Copy .env template and configure Google Cloud, database, and JWT secrets
 cp .env.example .env
-# Edit .env dengan kredensial Google Cloud, Neon DB, dan JWT secret
 
-# Jalankan database migration
+# Run database migrations
 alembic upgrade head
 
-# Jalankan dev server
+# Start dev server
 uvicorn app.main:app --reload
 ```
 
-Buka **http://localhost:8000/docs** untuk Swagger UI.
+## Quick Start (Frontend)
+
+```bash
+cd frontend
+npm install
+```
+
+Configure the frontend environment variables:
+
+- `NEXT_PUBLIC_API_URL` (e.g. `http://localhost:8000/api/v1`)
+- `NEXT_PUBLIC_APP_URL` (e.g. `http://localhost:3000`)
+- `NEXT_PUBLIC_GOOGLE_CLIENT_ID`
+
+Then run the development server:
+
+```bash
+npm run dev
+```
 
 ## API Endpoints (11 total)
 
 | Method | Endpoint | Deskripsi |
 |--------|----------|-----------|
-| `POST` | `/api/v1/auth/google` | Exchange Google auth code → JWT |
+| `POST` | `/api/v1/auth/google` | Exchange Google auth code -> JWT |
 | `GET` | `/api/v1/auth/me` | Profil user yang login |
 | `PATCH` | `/api/v1/users/profile` | Update bio, username, dll |
 | `GET` | `/api/v1/users/{username}` | Profil publik fotografer |
@@ -46,17 +90,32 @@ Buka **http://localhost:8000/docs** untuk Swagger UI.
 | `DELETE` | `/api/v1/me/photos/{id}` | Hapus foto (Drive aman) |
 | `GET` | `/api/v1/health` | Health check DB + Google API |
 
-## Folder Structure (Backend)
+## Folder Structure
 
-```
-backend/app/
-  config.py          # Pydantic Settings (env vars)
-  database.py        # Async SQLAlchemy engine + session
-  main.py            # FastAPI app + CORS + router mounts
-  models/            # ORM models (User, Photo)
-  schemas/           # Pydantic DTOs (request/response)
-  repositories/      # Database access layer
-  services/          # Business logic
-  routers/           # HTTP endpoints
-  dependencies/      # FastAPI Depends (auth, db)
+```text
+backend/
+  alembic/           # Database migrations
+  app/
+    config.py        # Pydantic Settings (env vars)
+    database.py      # Async SQLAlchemy engine + session
+    main.py          # FastAPI app + CORS + router mounts
+    models/          # ORM models (User, Photo)
+    schemas/         # Pydantic DTOs (request/response)
+    repositories/    # Database access layer
+    services/        # Business logic
+    routers/         # HTTP endpoints
+    dependencies/    # FastAPI Depends (auth, db)
+frontend/
+  app/               # Next.js App Router pages (auth, dashboard, explore, profile, settings)
+  components/        # Gallery and WebGL canvas components
+  context/           # React context providers
+  lib/               # API clients and utilities
+docs/
+  README.md
+  01-architecture.md
+  02-api-spec.md
+  03-database-schema.md
+  04-sprint-breakdown.md
+  05-deployment-guide.md
+  06-frontend-design-reference.md
 ```
